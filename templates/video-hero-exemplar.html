@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<!-- EXEMPLAR: anonymized from a real client build. All business details (brand, phone, email, URLs, locations) are fictional placeholders — replace everything with your client's real content. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e0d0c">
+<title>Meridian Clean — Luxury-Level Cleaning for Everyday Living</title>
+<meta name="description" content="Luxury-level home cleaning across the metro area. Background-checked pros, 100% money-back guarantee. Book in 60 seconds.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0d0c'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%233a86d6' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&amp;family=Playfair+Display:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --concrete: #d4cfc8;
+  --concrete-dim: #9e9890;
+  --stone: #706050;
+  --charcoal: #1a1816;
+  --ink: #0e0d0c;
+  --warm-white: #f4f0ea;
+  --warm-white-dim: #c8c0b4;
+  --accent: #3a86d6;
+  --accent-rgb: 58, 134, 214;
+  --accent-glow: rgba(var(--accent-rgb), 0.35);
+  --accent-soft: rgba(var(--accent-rgb), 0.08);
+  --secondary-accent: #8fb8e8;
+  --heading: 'Playfair Display', 'Georgia', serif;
+  --body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--ink);
+  color: var(--warm-white);
+  font-family: var(--body);
+  font-weight: 300;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--ink); }
+
+/* ---------- Loader ---------- */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 22px;
+  transition: opacity 0.9s ease, filter 0.9s ease;
+}
+#loader.done { opacity: 0; filter: blur(8px); pointer-events: none; }
+#loader .mark {
+  font-family: var(--heading); font-weight: 300; font-size: 15px;
+  letter-spacing: 0.45em; text-transform: uppercase; color: var(--warm-white);
+  padding-left: 0.45em;
+}
+#loader .line { width: 40px; height: 1px; background: rgba(244,240,234,0.18); }
+#loader .bar {
+  width: 140px; height: 2px; background: rgba(244,240,234,0.08);
+  border-radius: 2px; overflow: hidden;
+}
+#loader .bar i {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--secondary-accent));
+  transition: width 0.4s ease;
+}
+
+/* ---------- Ambient layers ---------- */
+#grain {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#vignette {
+  position: fixed; inset: 0; z-index: 99; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(14,13,12,0.45) 100%);
+}
+
+/* ---------- Nav ---------- */
+/* No backdrop-filter over the video — translucent ink panel only. */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 6%;
+  background: transparent;
+  transition: background 0.5s ease, padding 0.5s ease;
+}
+#nav.scrolled { background: rgba(14, 13, 12, 0.82); padding: 12px 6%; }
+#nav .n-mark {
+  font-family: var(--heading); font-weight: 300; font-size: 17px;
+  letter-spacing: 0.32em; text-transform: uppercase; color: var(--warm-white);
+  text-decoration: none;
+}
+#nav .n-links { display: flex; gap: 26px; align-items: center; }
+#nav .n-links a {
+  color: var(--warm-white-dim); font-size: 11px; letter-spacing: 0.18em;
+  text-transform: uppercase; text-decoration: none; transition: color 0.3s ease;
+}
+#nav .n-links a:hover { color: var(--accent); }
+#nav .n-book {
+  padding: 10px 22px; background: var(--accent); color: var(--ink) !important;
+  font-weight: 500; transition: box-shadow 0.3s ease;
+}
+#nav .n-book:hover { box-shadow: 0 0 24px var(--accent-glow); }
+@media (max-width: 768px) {
+  #nav .n-links a { display: none; }
+  #nav .n-links a.n-book { display: inline-block; }
+}
+
+/* ---------- Hero (video) ---------- */
+#hero { position: relative; height: 100vh; overflow: hidden; }
+@supports (height: 100lvh) {
+  /* Constant size across mobile URL-bar show/hide — no relayout mid-play. */
+  #hero { height: 100lvh; }
+}
+#hero-video, #hero-fallback {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+#scrim {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(14,13,12,0.82) 0%, rgba(14,13,12,0.35) 38%, transparent 62%);
+}
+#scrim-bottom {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,13,12,0.35) 0%, transparent 20%, transparent 58%, rgba(14,13,12,0.7) 100%);
+}
+
+/* ---------- Info beats ---------- */
+/* Opacity + transform only — filter transitions repaint large regions per frame. */
+#beats { position: absolute; inset: 0; z-index: 10; }
+.beat {
+  position: absolute; inset: 0;
+  display: flex; align-items: center;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden; pointer-events: none;
+}
+.beat.visible { opacity: 1; transform: translateY(0); visibility: visible; }
+.beat.visible .b-inner { pointer-events: auto; }
+.b-inner { margin-left: 6%; max-width: 640px; }
+.overline {
+  font-size: 9px; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+}
+.b-title {
+  font-family: var(--heading); font-weight: 300; line-height: 1.12;
+  font-size: clamp(30px, 3.4vw, 46px); margin-bottom: 18px;
+}
+.b-title em { font-style: italic; color: var(--warm-white-dim); }
+.b-body { color: var(--warm-white-dim); font-size: 15px; line-height: 1.75; max-width: 480px; }
+
+/* Beat 0 — hero */
+#hero-title {
+  font-family: var(--heading); font-weight: 300;
+  font-size: clamp(42px, 5.5vw, 76px); line-height: 1.04; margin-bottom: 16px;
+}
+#hero-title .ch {
+  display: inline-block; opacity: 0; transform: translateY(24px) rotate(2deg);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#hero-title.revealed .ch { opacity: 1; transform: translateY(0) rotate(0); }
+#hero-tagline { color: var(--warm-white-dim); font-size: 16px; letter-spacing: 0.04em; margin-bottom: 30px; max-width: 520px; }
+.btn-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.btn {
+  display: inline-block; padding: 15px 34px; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none;
+  transition: box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.btn-primary { background: var(--accent); color: var(--ink); }
+.btn-primary:hover { box-shadow: 0 0 34px var(--accent-glow); }
+.btn-secondary { border: 1px solid rgba(244,240,234,0.35); color: var(--warm-white); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Quote beat */
+.qmark { font-family: var(--heading); font-size: 90px; line-height: 0.6; color: var(--accent); opacity: 0.55; margin-bottom: 26px; }
+.beat blockquote { font-family: var(--heading); font-style: italic; font-weight: 300; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.4; max-width: 560px; }
+.vdivider { width: 44px; height: 1px; background: var(--accent); margin: 26px 0 14px; }
+.beat cite { font-style: normal; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--concrete-dim); }
+
+/* Feature rows inside beats */
+.feat-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+  padding: 13px 2px; border-bottom: 1px solid rgba(244,240,234,0.08);
+  font-size: 14.5px; max-width: 480px;
+}
+.feat-row .fr-name { color: var(--warm-white); }
+.feat-row .fr-note { color: var(--concrete-dim); font-size: 12.5px; flex: 1; text-align: right; }
+
+/* ---------- Persistent stat bar ---------- */
+/* No backdrop-filter: translucent ink panel reads the same on this footage. */
+#stat-bar {
+  position: absolute; left: 6%; right: auto; bottom: 34px; z-index: 11;
+  display: flex; gap: 0; border: 1px solid rgba(244,240,234,0.06);
+  background: rgba(20, 18, 16, 0.55);
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.9s ease 0.3s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+#stat-bar.on { opacity: 1; transform: translateY(0); }
+#stat-bar .stat { padding: 18px 26px; border-right: 1px solid rgba(244,240,234,0.06); }
+#stat-bar .stat:last-child { border-right: none; }
+#stat-bar .num { font-family: var(--heading); font-size: 26px; color: var(--warm-white); }
+#stat-bar .num .unit { font-size: 15px; color: var(--accent); }
+#stat-bar .cap { font-size: 8px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--concrete-dim); margin-top: 5px; }
+
+/* ---------- Beat progress dots ---------- */
+#beat-dots {
+  position: absolute; right: 26px; top: 50%; transform: translateY(-50%);
+  z-index: 11; display: flex; flex-direction: column; gap: 12px;
+}
+#beat-dots .bd {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(244,240,234,0.22);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+#beat-dots .bd.active { background: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+@media (max-width: 768px) { #beat-dots { right: 14px; } }
+
+/* ---------- Tap to play (autoplay blocked) ---------- */
+#tap-play {
+  position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%);
+  z-index: 12; display: flex; align-items: center; gap: 10px;
+  padding: 13px 26px; cursor: pointer;
+  background: rgba(20, 18, 16, 0.72); border: 1px solid rgba(244,240,234,0.25);
+  color: var(--warm-white); font-family: var(--body); font-size: 11px;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+#tap-play:hover { border-color: var(--accent); color: var(--accent); }
+#tap-play[hidden] { display: none; }
+#tap-play .tri {
+  width: 0; height: 0; border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent; border-left: 8px solid var(--accent);
+}
+
+/* ---------- Below the fold ---------- */
+.bf-section { padding: 110px 6%; max-width: 1200px; margin: 0 auto; }
+.bf-head { margin-bottom: 54px; }
+.bf-title { font-family: var(--heading); font-weight: 300; font-size: clamp(30px, 3.4vw, 46px); }
+.menu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+.menu-col h3 {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.menu-item { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(244,240,234,0.07); }
+.menu-item .mi-name { color: var(--warm-white); font-size: 14.5px; }
+.menu-item .mi-dots { flex: 1; border-bottom: 1px dotted rgba(244,240,234,0.18); transform: translateY(-3px); }
+.menu-item .mi-price { color: var(--accent); font-family: var(--heading); font-size: 15px; white-space: nowrap; }
+.about-body { color: var(--warm-white-dim); font-size: 15.5px; line-height: 1.9; max-width: 720px; }
+.about-body p + p { margin-top: 1.2em; }
+
+.glass-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.glass-cell {
+  background: rgba(20, 18, 16, 0.55); border: 1px solid rgba(244,240,234,0.06);
+  padding: 18px 20px; transition: background 0.3s ease, border-color 0.3s ease;
+}
+.glass-cell:hover { background: rgba(30, 27, 24, 0.65); border-color: rgba(var(--accent-rgb), 0.3); }
+.glass-cell .gc-name { font-size: 13.5px; color: var(--warm-white); margin-bottom: 5px; }
+.glass-cell .gc-desc { font-size: 11.5px; line-height: 1.55; color: var(--concrete-dim); }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; grid-auto-rows: 220px; }
+.g-item { overflow: hidden; position: relative; opacity: 0; transform: translateY(26px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.g-item.in { opacity: 1; transform: translateY(0); }
+.g-item.tall { grid-row: span 2; }
+.g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s ease; }
+.g-item:hover img { transform: scale(1.03); }
+
+.ctx-item { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; font-size: 13.5px; max-width: 560px; }
+.ctx-item .cx-key { color: var(--warm-white-dim); white-space: nowrap; }
+.ctx-item .cx-dots { flex: 1; border-bottom: 1px dotted rgba(244,240,234,0.2); transform: translateY(-3px); }
+.ctx-item .cx-val { color: var(--concrete); white-space: nowrap; }
+
+.hours-table { width: 100%; max-width: 560px; border-collapse: collapse; }
+.hours-table td { padding: 13px 4px; border-bottom: 1px solid rgba(244,240,234,0.07); font-size: 14px; }
+.hours-table td:last-child { text-align: right; color: var(--warm-white-dim); }
+
+#cta-final { text-align: center; }
+#cta-final .btn-row { justify-content: center; margin: 30px 0 34px; }
+.cta-card {
+  display: inline-block; text-align: center; padding: 18px 34px;
+  background: rgba(20, 18, 16, 0.55); border: 1px solid rgba(244,240,234,0.06);
+  font-size: 12.5px; line-height: 2; color: var(--warm-white-dim);
+}
+.cta-card a { color: var(--warm-white); text-decoration: none; }
+.cta-card a:hover { color: var(--accent); }
+
+footer { background: #131110; padding: 70px 6% 44px; text-align: center; }
+footer .f-mark { font-family: var(--heading); font-weight: 300; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; padding-left: 0.3em; margin-bottom: 20px; }
+footer .f-links { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+footer .f-links a { color: var(--warm-white-dim); font-size: 12px; letter-spacing: 0.08em; text-decoration: none; }
+footer .f-links a:hover { color: var(--accent); }
+footer .legal { font-size: 10.5px; color: var(--stone); letter-spacing: 0.06em; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+  .b-inner { margin: 0 8%; max-width: none; }
+  #stat-bar { left: 8%; right: 8%; flex-wrap: wrap; bottom: 24px; }
+  #stat-bar .stat { flex: 1 1 45%; padding: 12px 14px; }
+  #stat-bar .num { font-size: 21px; }
+  .glass-grid { grid-template-columns: 1fr; }
+  .menu-cols { grid-template-columns: 1fr; gap: 40px; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; }
+  .bf-section { padding: 70px 8%; }
+
+  /* Legibility: text spans the full width on mobile — darken top-to-bottom. */
+  #scrim {
+    background: linear-gradient(180deg, rgba(14,13,12,0.72) 0%, rgba(14,13,12,0.42) 48%, rgba(14,13,12,0.74) 100%);
+  }
+  .b-title, .b-body, .overline, #hero-tagline, .beat blockquote, .beat cite {
+    text-shadow: 0 1px 16px rgba(14, 13, 12, 0.65);
+  }
+}
+
+/* ---------- Reduced motion / static fallback ---------- */
+body.static-hero .beat { transition: none; }
+body.static-hero #hero-title .ch { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<div id="grain"></div>
+<div id="vignette"></div>
+
+<div id="loader">
+  <div class="line"></div>
+  <div class="mark">Meridian Clean</div>
+  <div class="line"></div>
+  <div class="bar"><i id="loader-fill"></i></div>
+</div>
+
+<nav id="nav">
+  <a class="n-mark" href="#hero">Meridian Clean</a>
+  <div class="n-links">
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a href="tel:+15550100134">(555) 010-0134</a>
+    <a class="n-book" href="https://example.com/book/">Book in 60 Seconds</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <video id="hero-video" muted loop playsinline autoplay preload="auto"></video>
+  <div id="scrim"></div>
+  <div id="scrim-bottom"></div>
+
+  <div id="beats">
+    <!-- 0 · WELCOME -->
+    <div class="beat" data-beat="0">
+      <div class="b-inner">
+        <div class="overline">Citywide · Residential &amp; Commercial</div>
+        <h1 id="hero-title" data-split>Meridian Clean</h1>
+        <p id="hero-tagline">Luxury-level cleaning for everyday living. Walk into a home that feels like this — every time.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://example.com/book/">Book in 60 Seconds</a>
+          <a class="btn btn-secondary" href="#services">Explore Services</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1 · VETTED PROS -->
+    <div class="beat" data-beat="1">
+      <div class="b-inner">
+        <div class="overline">The People</div>
+        <h2 class="b-title">Vetted pros. <em>Every single one.</em></h2>
+        <p class="b-body">Identity checks, background checks, in-person interviews — and every professional is rated after every clean.</p>
+      </div>
+    </div>
+
+    <!-- 2 · GUARANTEE -->
+    <div class="beat" data-beat="2">
+      <div class="b-inner">
+        <div class="qmark">&ldquo;</div>
+        <blockquote>Not happy? We come back and make it right. 100% money-back guarantee.</blockquote>
+        <div class="vdivider"></div>
+        <cite>The Meridian Clean Promise</cite>
+      </div>
+    </div>
+
+    <!-- 3 · EFFORTLESS -->
+    <div class="beat" data-beat="3">
+      <div class="b-inner">
+        <div class="overline">The Experience</div>
+        <h2 class="b-title">Booked in 60 seconds. <em>Paid when it's done.</em></h2>
+        <div style="margin-top: 6px;">
+          <div class="feat-row"><span class="fr-name">Book online</span><span class="fr-note">Pick a time — no phone tag, no site visits</span></div>
+          <div class="feat-row"><span class="fr-name">Cash-free payment</span><span class="fr-note">Secure, and only after the clean is complete</span></div>
+          <div class="feat-row"><span class="fr-name">No upsells</span><span class="fr-note">The price is the price</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · CLOSE -->
+    <div class="beat" data-beat="4">
+      <div class="b-inner">
+        <h2 class="b-title" style="font-size: clamp(34px, 4vw, 56px);">Come home to <em>done.</em></h2>
+        <p class="b-body">Three tiers — Standard, Deep, Move In/Out — one standard, all across the metro.</p>
+        <div class="btn-row" style="margin-top: 26px;">
+          <a class="btn btn-primary" href="https://example.com/book/">Book in 60 Seconds</a>
+          <a class="btn btn-secondary" href="tel:+15550100134">Call (555) 010-0134</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stat-bar">
+    <div class="stat"><div class="num" data-target="5"><span class="val">0</span></div><div class="cap">Cities Served</div></div>
+    <div class="stat"><div class="num" data-target="60"><span class="val">0</span><span class="unit">s</span></div><div class="cap">To Book Online</div></div>
+    <div class="stat"><div class="num" data-target="100"><span class="val">0</span><span class="unit">%</span></div><div class="cap">Money-Back Guarantee</div></div>
+    <div class="stat"><div class="num" data-target="3"><span class="val">0</span></div><div class="cap">Cleaning Tiers</div></div>
+  </div>
+
+  <div id="beat-dots"></div>
+
+  <button id="tap-play" hidden><span class="tri"></span>Watch the walkthrough</button>
+</section>
+
+<!-- ---------- BELOW THE FOLD ---------- -->
+
+<section class="bf-section" id="services">
+  <div class="bf-head">
+    <div class="overline">The Full List</div>
+    <h2 class="bf-title">Services &amp; Pricing</h2>
+  </div>
+  <div style="margin-bottom: 54px;">
+    <div class="ctx-item"><span class="cx-key">Standard Cleaning</span><span class="cx-dots"></span><span class="cx-val">Recurring</span></div>
+    <div class="ctx-item"><span class="cx-key">Deep Cleaning</span><span class="cx-dots"></span><span class="cx-val">Seasonal</span></div>
+    <div class="ctx-item"><span class="cx-key">Move In / Out</span><span class="cx-dots"></span><span class="cx-val">One-time</span></div>
+    <div class="ctx-item"><span class="cx-key">Commercial</span><span class="cx-dots"></span><span class="cx-val">By quote</span></div>
+  </div>
+  <div class="menu-cols">
+    <div class="menu-col">
+      <h3>Bedrooms &amp; Living Spaces</h3>
+      <div class="menu-item"><span class="mi-name">Sweep and mop floors</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean cobwebs, dust shelves</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean mirrors and glass</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean baseboards</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Dust blinds</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Wet-wipe blinds</span><span class="mi-dots"></span><span class="mi-price">Deep +</span></div>
+      <div class="menu-item"><span class="mi-name">Clean inside drawers</span><span class="mi-dots"></span><span class="mi-price">Deep +</span></div>
+      <div class="menu-item"><span class="mi-name">Make up beds</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+    </div>
+    <div class="menu-col">
+      <h3>Kitchen &amp; Bath</h3>
+      <div class="menu-item"><span class="mi-name">Sweep, vacuum and mop floors</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Load dishes in dishwasher</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean inside sink</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean outside of refrigerator</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean exterior washer &amp; dryer</span><span class="mi-dots"></span><span class="mi-price">All tiers</span></div>
+      <div class="menu-item"><span class="mi-name">Clean inside stove</span><span class="mi-dots"></span><span class="mi-price">Deep +</span></div>
+      <div class="menu-item"><span class="mi-name">Wet-wipe doors and frames</span><span class="mi-dots"></span><span class="mi-price">Deep +</span></div>
+    </div>
+    <p style="grid-column: 1 / -1; font-size: 11.5px; color: var(--stone); letter-spacing: 0.04em;">"Deep +" = included in Deep Cleaning and Move In/Out. Blinds with heavy buildup may require an add-on wet wipe. Exact pricing quoted at booking — <a href="https://example.com/book/" style="color: var(--accent); text-decoration: none;">example.com/book</a>.</p>
+  </div>
+</section>
+
+<section class="bf-section" id="about">
+  <div class="bf-head">
+    <div class="overline">Our Story</div>
+    <h2 class="bf-title">A customer-service brand that happens to clean</h2>
+  </div>
+  <div class="about-body">
+    <p>Meridian Clean treats every contact as a chance to build a customer-service brand — not just to finish a job. Fun, outgoing professionals matter as much as passing the background check, and every cleaner is identity-verified, interviewed in person, and rated after every single clean.</p>
+    <p>The promise is simple: honest communication with no upsells, prompt arrival, cash-free payment only after the work is done — and if you&rsquo;re not happy, they come back and make it right. <strong>100% money-back guarantee.</strong> Homes and workplaces, all across the metro.</p>
+  </div>
+  <div class="glass-grid" style="margin-top: 54px;">
+    <div class="glass-cell"><div class="gc-name">100% Money-Back</div><div class="gc-desc">Not happy? We come back and make it right.</div></div>
+    <div class="glass-cell"><div class="gc-name">Vetted Pros</div><div class="gc-desc">Identity checks, background checks, in-person interviews.</div></div>
+    <div class="glass-cell"><div class="gc-name">Rated Every Clean</div><div class="gc-desc">Every professional is reviewed after every job.</div></div>
+    <div class="glass-cell"><div class="gc-name">Cash-Free Payment</div><div class="gc-desc">Secure online payment, only after the clean is done.</div></div>
+    <div class="glass-cell"><div class="gc-name">Book in 60 Seconds</div><div class="gc-desc">Pick a time online. No phone tag, no site visits.</div></div>
+    <div class="glass-cell"><div class="gc-name">No Upsells</div><div class="gc-desc">Honest communication. The price is the price.</div></div>
+  </div>
+</section>
+
+<section class="bf-section" id="contact">
+  <div class="bf-head">
+    <div class="overline">Booking &amp; Contact</div>
+    <h2 class="bf-title">Book in <em style="color: var(--warm-white-dim);">60 seconds</em></h2>
+  </div>
+  <table class="hours-table">
+    <tr><td>Booking</td><td>Online, 24/7 — 60 seconds</td></tr>
+    <tr><td>Phone</td><td><a href="tel:+15550100134" style="color: var(--warm-white-dim); text-decoration: none;">(555) 010-0134</a></td></tr>
+    <tr><td>Email</td><td><a href="mailto:hello@example.com" style="color: var(--warm-white-dim); text-decoration: none;">hello@example.com</a></td></tr>
+    <tr><td>Payment</td><td>Cash-free, after completion</td></tr>
+  </table>
+</section>
+
+<section class="bf-section" id="cta-final">
+  <h2 class="bf-title">Come home to <em style="color: var(--warm-white-dim); font-style: italic;">done.</em></h2>
+  <p style="color: var(--warm-white-dim); font-size: 15px; margin-top: 16px;">Book online in 60 seconds — pay only when the clean is complete.</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="https://example.com/book/">Book in 60 Seconds</a>
+    <a class="btn btn-secondary" href="tel:+15550100134">Call (555) 010-0134</a>
+  </div>
+  <div class="cta-card">
+    <a href="tel:+15550100134">(555) 010-0134</a> · <a href="mailto:hello@example.com">hello@example.com</a><br>
+    100% money-back guarantee on every clean
+  </div>
+</section>
+
+<footer>
+  <div class="f-mark">Meridian Clean</div>
+  <div class="f-links">
+    <a href="tel:+15550100134">(555) 010-0134</a>
+    <a href="https://example.com/book/" target="_blank" rel="noopener">Book Online</a>
+    <a href="mailto:hello@example.com">hello@example.com</a>
+    <a href="https://example.com/gift-cards/" target="_blank" rel="noopener">Gift Cards</a>
+    <a href="https://example.com/commercial-quotes/" target="_blank" rel="noopener">Commercial Quotes</a>
+  </div>
+  <div class="legal">&copy; 2026 Meridian Clean. All rights reserved.</div>
+</footer>
+
+<script>
+/* ================= CONFIG ================= */
+/* Beat windows in seconds of video time — tuned against the final footage.
+   Last beat ends before the loop wrap so it fades out ahead of the cut. */
+const PROFILES = {
+  desktop: {
+    src: 'media/hero-landscape.mp4',
+    poster: 'media/poster-landscape.webp',
+    beats: [[0, 4.2], [4.2, 8.8], [8.8, 13.2], [13.2, 17.6], [17.6, 21.8]],
+  },
+  mobile: {
+    src: 'media/hero-portrait.mp4',
+    poster: 'media/poster-portrait.webp',
+    beats: [[0, 3.2], [3.2, 6.7], [6.7, 10.1], [10.1, 13.5], [13.5, 16.4]],
+  },
+};
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MQ = window.matchMedia('(max-width: 767px)');
+
+const video = document.getElementById('hero-video');
+const beats = [...document.querySelectorAll('.beat')];
+const statBar = document.getElementById('stat-bar');
+const tapPlay = document.getElementById('tap-play');
+const loader = document.getElementById('loader');
+const loaderFill = document.getElementById('loader-fill');
+
+let profile = MQ.matches ? PROFILES.mobile : PROFILES.desktop;
+
+/* ================= LETTER SPLIT ================= */
+document.querySelectorAll('[data-split]').forEach(el => {
+  const words = el.textContent.split(' ');
+  el.textContent = '';
+  let ci = 0;
+  words.forEach((word, wi) => {
+    const w = document.createElement('span');
+    w.style.display = 'inline-block';
+    w.style.whiteSpace = 'nowrap';
+    [...word].forEach(ch => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch;
+      s.style.transitionDelay = `${ci++ * 40}ms`;
+      w.appendChild(s);
+    });
+    el.appendChild(w);
+    if (wi < words.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+});
+
+/* ================= BEAT DOTS ================= */
+const dotsWrap = document.getElementById('beat-dots');
+beats.forEach(() => {
+  const d = document.createElement('div');
+  d.className = 'bd';
+  dotsWrap.appendChild(d);
+});
+const dots = [...dotsWrap.children];
+
+/* ================= STAT COUNTERS ================= */
+let statsFired = false;
+function fireStats() {
+  if (statsFired) return;
+  statsFired = true;
+  document.querySelectorAll('#stat-bar .num').forEach(num => {
+    const target = parseFloat(String(num.dataset.target || '0').replace(/[^0-9.]/g, ''));
+    const valEl = num.querySelector('.val') || num;
+    const t0 = performance.now(), DUR = 1500;
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / DUR);
+      const eased = 1 - Math.pow(1 - p, 3);
+      valEl.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+}
+
+/* ================= BEAT CONDUCTOR ================= */
+/* Always-on rAF loop reading video.currentTime (per-frame precise, unlike the
+   ~4Hz timeupdate event). rAF keeps ticking whether the video plays, pauses,
+   stalls, or is scrubbed — so beats stay in sync in every state. Bails out
+   cheaply when the resolved beat hasn't changed. */
+let activeBeat = -1;
+let lastT = 0;
+let cycle = 0;
+let conducting = false;
+
+function setBeat(idx) {
+  beats.forEach((el, i) => el.classList.toggle('visible', i === idx));
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  if (idx === 0 && cycle === 0) {
+    document.getElementById('hero-title').classList.add('revealed');
+    statBar.classList.add('on');
+    fireStats();
+  }
+}
+
+function resolveBeat() {
+  const t = video.currentTime;
+  if (t < lastT - 1) cycle++;   // loop wrapped
+  lastT = t;
+  const b = profile.beats;
+  let idx = -1;
+  for (let i = 0; i < b.length; i++) {
+    if (t >= b[i][0] && t < b[i][1]) { idx = i; break; }
+  }
+  if (idx !== activeBeat) { activeBeat = idx; setBeat(idx); }
+}
+
+function conduct() {
+  if (conducting) return;   // guard against double-start
+  conducting = true;
+  (function loop() {
+    resolveBeat();
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ================= STATIC FALLBACK ================= */
+/* Reduced motion (or double play failure): poster + beat 0 + stats, no video download. */
+function staticHero() {
+  document.body.classList.add('static-hero');
+  const img = document.createElement('img');
+  img.id = 'hero-fallback';
+  img.src = profile.poster;
+  img.alt = 'Freshly cleaned luxury home';
+  video.replaceWith(img);
+  setBeat(0);
+  document.getElementById('hero-title').classList.add('revealed');
+  statBar.classList.add('on');
+  fireStats();
+  dismissLoader();
+}
+
+/* ================= LOADER ================= */
+let loaderDone = false;
+function dismissLoader() {
+  if (loaderDone) return;
+  loaderDone = true;
+  loaderFill.style.width = '100%';
+  setTimeout(() => {
+    loader.classList.add('done');
+    setTimeout(() => loader.remove(), 1100);
+  }, 200);
+}
+
+/* ================= PLAYBACK INIT ================= */
+function startPlayback() {
+  const p = video.play();
+  if (p && p.then) {
+    p.then(() => {
+      tapPlay.hidden = true;
+      dismissLoader();
+      conduct();
+    }).catch(() => {
+      /* Autoplay blocked (iOS Low Power Mode, data saver, policy):
+         poster is painted, show beat 0 + stats so the page still speaks,
+         retry on first touch anywhere in the hero. */
+      dismissLoader();
+      setBeat(0);
+      document.getElementById('hero-title').classList.add('revealed');
+      statBar.classList.add('on');
+      fireStats();
+      tapPlay.hidden = false;
+      const retry = () => {
+        video.play().then(() => {
+          tapPlay.hidden = true;
+          conduct();
+        }).catch(() => {});
+      };
+      tapPlay.addEventListener('click', retry);
+      document.getElementById('hero').addEventListener('touchstart', retry, { once: true, passive: true });
+    });
+  }
+}
+
+function loadProfile() {
+  video.poster = profile.poster;
+  video.src = profile.src;
+  video.load();
+  startPlayback();
+}
+
+/* Breakpoint cross (rare: window drag across 768px) — swap encode, restart. */
+MQ.addEventListener('change', e => {
+  if (REDUCED) return;
+  profile = e.matches ? PROFILES.mobile : PROFILES.desktop;
+  activeBeat = -1; lastT = 0;
+  loadProfile();
+});
+
+/* ================= NAV ================= */
+const nav = document.getElementById('nav');
+let navTicking = false;
+window.addEventListener('scroll', () => {
+  if (navTicking) return;
+  navTicking = true;
+  requestAnimationFrame(() => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+    navTicking = false;
+  });
+}, { passive: true });
+
+/* Smooth-scroll for in-page anchors */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+/* ================= INIT ================= */
+if (REDUCED) {
+  staticHero();
+} else {
+  /* Loader safety: slow network lands on poster + text, not a spinner. */
+  loaderFill.style.width = '65%';
+  video.addEventListener('canplaythrough', dismissLoader, { once: true });
+  setTimeout(dismissLoader, 2500);
+  loadProfile();
+}
+</script>
+</body>
+</html>

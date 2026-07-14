@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<!--
+  3D-WEBSITE TEMPLATE — fill every {{TOKEN}} before shipping.
+
+  SCALARS:
+    {{PAGE_TITLE}} {{META_DESCRIPTION}} {{FONTS_URL}} {{HEADING_FONT}} {{BODY_FONT}}
+    {{ACCENT}} {{ACCENT_RGB}} (e.g. "200, 152, 72") {{SECONDARY_ACCENT}}
+    {{FRAME_COUNT}} (manifest actual_count) {{SCROLL_HEIGHT}} (e.g. 650vh, from manifest)
+    {{DWELL_CENTERS}} (JS array, e.g. [0.065,0.21,0.365,0.525,0.685,0.89] — MUST match data-show-at midpoints)
+    {{CHAPTER_NAMES}} (JS array of 6 short labels)
+    {{BRAND_NAME}} {{HERO_OVERLINE}} {{HERO_TAGLINE}}
+    {{VISION_QUOTE}} {{VISION_ATTR}}
+    {{DETAILS_OVERLINE}} {{DETAILS_TITLE}} {{DETAILS_BODY}}
+    {{GRID_OVERLINE}} {{GRID_TITLE}}
+    {{CONTEXT_OVERLINE}} {{CONTEXT_TITLE}} {{CONTEXT_BODY}}
+    {{CTA_TITLE_HTML}} (may contain <em>) {{CTA_SUBTITLE}}
+    {{CTA_PRIMARY_HREF}} {{CTA_PRIMARY_LABEL}} {{CTA_SECONDARY_HREF}} {{CTA_SECONDARY_LABEL}}
+    {{ADDRESS}} {{PHONE_DISPLAY}} {{PHONE_TEL}} {{MAPS_URL}} {{ABOUT_TITLE}} {{YEAR}}
+
+  BLOCKS (item markup shown inline at each slot):
+    {{HERO_STATS}} {{DETAILS_ITEMS}} {{GRID_CELLS}} {{CONTEXT_ITEMS}} {{CTA_CARD_LINES}}
+    {{MENU_COLUMNS}} {{ABOUT_BODY_HTML}} {{GALLERY_ITEMS}} {{HOURS_ROWS}} {{FOOTER_LINKS}}
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e0d0c">
+<title>{{PAGE_TITLE}}</title>
+<meta name="description" content="{{META_DESCRIPTION}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{FONTS_URL}}" rel="stylesheet">
+<style>
+:root {
+  --concrete: #d4cfc8;
+  --concrete-dim: #9e9890;
+  --stone: #706050;
+  --charcoal: #1a1816;
+  --ink: #0e0d0c;
+  --warm-white: #f4f0ea;
+  --warm-white-dim: #c8c0b4;
+  --accent: {{ACCENT}};
+  --accent-rgb: {{ACCENT_RGB}};
+  --accent-glow: rgba(var(--accent-rgb), 0.35);
+  --accent-soft: rgba(var(--accent-rgb), 0.08);
+  --secondary-accent: {{SECONDARY_ACCENT}};
+  --heading: '{{HEADING_FONT}}', 'Georgia', serif;
+  --body: '{{BODY_FONT}}', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body {
+  background: var(--ink);
+  color: var(--warm-white);
+  font-family: var(--body);
+  font-weight: 300;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--ink); }
+
+/* ---------- Loader ---------- */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 22px;
+  transition: opacity 0.9s ease, filter 0.9s ease;
+}
+#loader.done { opacity: 0; filter: blur(8px); pointer-events: none; }
+#loader .mark {
+  font-family: var(--heading); font-weight: 300; font-size: 15px;
+  letter-spacing: 0.45em; text-transform: uppercase; color: var(--warm-white);
+  padding-left: 0.45em;
+}
+#loader .line { width: 40px; height: 1px; background: rgba(244,240,234,0.18); }
+#loader .bar {
+  width: 140px; height: 2px; background: rgba(244,240,234,0.08);
+  border-radius: 2px; overflow: hidden;
+}
+#loader .bar i {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--secondary-accent));
+  transition: width 0.25s ease;
+}
+#loader .pct { font-size: 9px; letter-spacing: 0.3em; color: var(--concrete-dim); }
+
+/* ---------- Custom cursor (desktop) ---------- */
+#cursor-dot, #cursor-ring { position: fixed; top: 0; left: 0; pointer-events: none; border-radius: 50%; }
+#cursor-dot {
+  z-index: 9998; width: 6px; height: 6px; background: #fff;
+  mix-blend-mode: difference; transform: translate(-50%, -50%);
+}
+#cursor-ring {
+  z-index: 9997; width: 36px; height: 36px;
+  border: 1px solid rgba(244,240,234,0.35);
+  transform: translate(-50%, -50%);
+  transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+#cursor-ring.hover { width: 56px; height: 56px; border-color: var(--accent); box-shadow: 0 0 24px var(--accent-glow); }
+@media (max-width: 768px), (pointer: coarse) { #cursor-dot, #cursor-ring { display: none; } }
+
+/* ---------- Ambient layers ---------- */
+#grain {
+  /* inset 0, not -50%: the noise tiles anyway, and a 2x-viewport fixed layer
+     wastes GPU memory on phones */
+  position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#vignette {
+  position: fixed; inset: 0; z-index: 99; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(14,13,12,0.45) 100%);
+}
+#particles { position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0.4; }
+
+/* ---------- Chapter markers ---------- */
+#chapters {
+  position: fixed; right: 26px; top: 50%; transform: translateY(-50%);
+  z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 0;
+  opacity: 0; transition: opacity 0.6s ease;
+}
+#chapters.on { opacity: 1; }
+#chapters .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(244,240,234,0.22); cursor: pointer; position: relative;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+#chapters .dot.active { background: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+#chapters .dot .lbl {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+  font-size: 8px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--concrete-dim); white-space: nowrap; opacity: 0;
+  transition: opacity 0.25s ease; pointer-events: none;
+}
+#chapters .dot:hover .lbl { opacity: 1; }
+#chapters .seg {
+  width: 1px; height: 26px; background: rgba(244,240,234,0.1); position: relative; overflow: hidden;
+}
+#chapters .seg i { position: absolute; top: 0; left: 0; width: 100%; height: 0%; background: var(--accent); }
+@media (max-width: 768px) { #chapters { display: none; } }
+
+/* ---------- Animation section ---------- */
+#animation-section { position: relative; height: {{SCROLL_HEIGHT}}; }
+#canvas-wrap { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+#frame-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+@supports (height: 100lvh) {
+  /* Constant element size across mobile URL-bar show/hide — the canvas never
+     reallocates its backing buffer mid-scroll (the wrap crops the overflow). */
+  #frame-canvas { height: 100lvh; }
+}
+#grad-left {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(14,13,12,0.82) 0%, rgba(14,13,12,0.35) 38%, transparent 62%);
+}
+#grad-bottom {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, transparent 62%, rgba(14,13,12,0.65) 100%);
+}
+#tint { position: absolute; inset: 0; z-index: 5; pointer-events: none; transition: background 1.2s ease; }
+
+/* ---------- Scroll-text overlays ---------- */
+/* Opacity + transform only — filter transitions repaint large regions per frame. */
+.scroll-text {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh;
+  z-index: 10; display: flex; align-items: center; pointer-events: none;
+  opacity: 0; transform: translateX(-20px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+}
+.scroll-text.visible { opacity: 1; transform: translateX(0); visibility: visible; }
+@supports (height: 100lvh) {
+  .scroll-text { height: 100lvh; } /* no text relayout when the mobile URL bar toggles */
+}
+.scroll-text.visible .st-inner { pointer-events: auto; }
+.st-inner { margin-left: 6%; max-width: 560px; }
+.overline {
+  font-size: 9px; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+}
+.st-title {
+  font-family: var(--heading); font-weight: 300; line-height: 1.12;
+  font-size: clamp(30px, 3.4vw, 46px); margin-bottom: 18px;
+}
+.st-title em { font-style: italic; color: var(--warm-white-dim); }
+.st-body { color: var(--warm-white-dim); font-size: 15px; line-height: 1.75; }
+
+/* Hero */
+#st-hero .st-inner { max-width: 720px; }
+#hero-title {
+  font-family: var(--heading); font-weight: 300;
+  font-size: clamp(42px, 5.5vw, 76px); line-height: 1.04; margin-bottom: 16px;
+}
+#hero-title .ch {
+  display: inline-block; opacity: 0; transform: translateY(24px) rotate(2deg);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#hero-title.revealed .ch { opacity: 1; transform: translateY(0) rotate(0); }
+#hero-tagline { color: var(--warm-white-dim); font-size: 16px; letter-spacing: 0.04em; margin-bottom: 34px; }
+/* PERF RULE: no backdrop-filter anywhere over the scrub canvas — re-blurring
+   the animating backdrop every frame is the #1 scroll-jank source on desktop
+   AND mobile. Translucent ink panels read the same against dark footage. */
+#stat-bar {
+  display: flex; gap: 0; border: 1px solid rgba(244,240,234,0.06);
+  background: rgba(20, 18, 16, 0.55);
+}
+#stat-bar .stat { padding: 18px 26px; border-right: 1px solid rgba(244,240,234,0.06); }
+#stat-bar .stat:last-child { border-right: none; }
+#stat-bar .num { font-family: var(--heading); font-size: 26px; color: var(--warm-white); }
+#stat-bar .num .unit { font-size: 15px; color: var(--accent); }
+#stat-bar .cap { font-size: 8px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--concrete-dim); margin-top: 5px; }
+
+/* Vision */
+#st-vision .qmark { font-family: var(--heading); font-size: 90px; line-height: 0.6; color: var(--accent); opacity: 0.55; margin-bottom: 26px; }
+#st-vision blockquote { font-family: var(--heading); font-style: italic; font-weight: 300; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.4; }
+#st-vision .vdivider { width: 44px; height: 1px; background: var(--accent); margin: 26px 0 14px; }
+#st-vision cite { font-style: normal; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--concrete-dim); }
+
+/* Details */
+.detail-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+  padding: 13px 2px; border-bottom: 1px solid rgba(244,240,234,0.08);
+  font-size: 14.5px;
+}
+.detail-item .di-name { color: var(--warm-white); }
+.detail-item .di-note { color: var(--concrete-dim); font-size: 12.5px; flex: 1; }
+.detail-item .di-price { color: var(--accent); font-family: var(--heading); white-space: nowrap; }
+
+/* Grid */
+#st-grid .st-inner { max-width: 640px; }
+.glass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.glass-cell {
+  background: rgba(20, 18, 16, 0.55); border: 1px solid rgba(244,240,234,0.06);
+  padding: 18px 20px; transition: background 0.3s ease, border-color 0.3s ease;
+}
+.glass-cell:hover { background: rgba(30, 27, 24, 0.65); border-color: rgba(var(--accent-rgb), 0.3); }
+.glass-cell .gc-name { font-size: 13.5px; color: var(--warm-white); margin-bottom: 5px; }
+.glass-cell .gc-desc { font-size: 11.5px; line-height: 1.55; color: var(--concrete-dim); }
+
+/* Context */
+.ctx-item {
+  display: flex; align-items: baseline; gap: 10px; padding: 10px 0; font-size: 13.5px;
+}
+.ctx-item .cx-key { color: var(--warm-white-dim); white-space: nowrap; }
+.ctx-item .cx-dots { flex: 1; border-bottom: 1px dotted rgba(244,240,234,0.2); transform: translateY(-3px); }
+.ctx-item .cx-val { color: var(--concrete); white-space: nowrap; }
+
+/* CTA */
+#st-cta { justify-content: center; text-align: center; }
+#st-cta .st-inner { margin: 0 6%; max-width: 640px; }
+#st-cta .st-title { font-size: clamp(34px, 4vw, 56px); }
+.btn-row { display: flex; gap: 14px; justify-content: center; margin: 30px 0 34px; flex-wrap: wrap; }
+.btn {
+  display: inline-block; padding: 15px 34px; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none;
+  transition: box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+.btn-primary { background: var(--accent); color: var(--ink); }
+.btn-primary:hover { box-shadow: 0 0 34px var(--accent-glow); }
+.btn-secondary { border: 1px solid rgba(244,240,234,0.35); color: var(--warm-white); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.cta-card {
+  display: inline-block; text-align: center; padding: 18px 34px;
+  background: rgba(20, 18, 16, 0.55); border: 1px solid rgba(244,240,234,0.06);
+  font-size: 12.5px; line-height: 2; color: var(--warm-white-dim);
+}
+.cta-card a { color: var(--warm-white); text-decoration: none; }
+.cta-card a:hover { color: var(--accent); }
+
+/* ---------- Below the fold ---------- */
+.bf-section { padding: 110px 6%; max-width: 1200px; margin: 0 auto; }
+.bf-head { margin-bottom: 54px; }
+.bf-title { font-family: var(--heading); font-weight: 300; font-size: clamp(30px, 3.4vw, 46px); }
+.menu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+.menu-col h3 {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.menu-item { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(244,240,234,0.07); }
+.menu-item .mi-name { color: var(--warm-white); font-size: 14.5px; }
+.menu-item .mi-desc { color: var(--concrete-dim); font-size: 12px; flex: 1; }
+.menu-item .mi-dots { flex: 1; border-bottom: 1px dotted rgba(244,240,234,0.18); transform: translateY(-3px); }
+.menu-item .mi-price { color: var(--accent); font-family: var(--heading); font-size: 15px; white-space: nowrap; }
+.about-body { color: var(--warm-white-dim); font-size: 15.5px; line-height: 1.9; max-width: 720px; }
+.about-body p + p { margin-top: 1.2em; }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; grid-auto-rows: 220px; }
+.g-item { overflow: hidden; position: relative; opacity: 0; transform: translateY(26px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.g-item.in { opacity: 1; transform: translateY(0); }
+.g-item.tall { grid-row: span 2; }
+.g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s ease; will-change: transform; }
+.g-item:hover img { transform: scale(1.03); }
+
+.hours-table { width: 100%; max-width: 560px; border-collapse: collapse; }
+.hours-table td { padding: 13px 4px; border-bottom: 1px solid rgba(244,240,234,0.07); font-size: 14px; }
+.hours-table td:last-child { text-align: right; color: var(--warm-white-dim); }
+.map-link { display: inline-block; margin-top: 30px; color: var(--accent); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--accent-soft); padding-bottom: 4px; }
+
+footer { background: #131110; padding: 70px 6% 44px; text-align: center; }
+footer .f-mark { font-family: var(--heading); font-weight: 300; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; padding-left: 0.3em; margin-bottom: 20px; }
+footer .f-links { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+footer .f-links a { color: var(--warm-white-dim); font-size: 12px; letter-spacing: 0.08em; text-decoration: none; }
+footer .f-links a:hover { color: var(--accent); }
+footer .legal { font-size: 10.5px; color: var(--stone); letter-spacing: 0.06em; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+  .st-inner { margin: 0 8%; max-width: none; }
+  #stat-bar { flex-wrap: wrap; }
+  #stat-bar .stat { flex: 1 1 45%; padding: 14px 16px; }
+  .glass-grid { grid-template-columns: 1fr; }
+  .menu-cols { grid-template-columns: 1fr; gap: 40px; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; }
+  .bf-section { padding: 70px 8%; }
+  #particles { opacity: 0.25; }
+
+  /* Legibility: desktop scrim hugs the left edge where the text sits; on
+     mobile the text spans the full width, so darken top-to-bottom instead. */
+  #grad-left {
+    background: linear-gradient(180deg, rgba(14,13,12,0.72) 0%, rgba(14,13,12,0.42) 48%, rgba(14,13,12,0.74) 100%);
+  }
+  .st-title, .st-body, .overline, #hero-tagline, #st-vision blockquote, #st-vision cite {
+    text-shadow: 0 1px 16px rgba(14, 13, 12, 0.65);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+body.reduced .scroll-text {
+  position: relative; height: auto; opacity: 1; filter: none; transform: none;
+  visibility: visible; padding: 12vh 0;
+}
+body.reduced #animation-section { height: auto; }
+body.reduced #canvas-wrap { position: relative; height: 60vh; }
+body.reduced #hero-title .ch { opacity: 1; transform: none; }
+body.reduced #particles, body.reduced #chapters { display: none; }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="grain"></div>
+<div id="vignette"></div>
+<canvas id="particles"></canvas>
+
+<div id="loader">
+  <div class="line"></div>
+  <div class="mark">{{BRAND_NAME}}</div>
+  <div class="line"></div>
+  <div class="bar"><i id="loader-fill"></i></div>
+  <div class="pct" id="loader-pct">0%</div>
+</div>
+
+<nav id="chapters" aria-hidden="true"></nav>
+
+<section id="animation-section">
+  <div id="canvas-wrap">
+    <canvas id="frame-canvas"></canvas>
+    <div id="grad-left"></div>
+    <div id="grad-bottom"></div>
+    <div id="tint"></div>
+  </div>
+
+  <!-- 1 · HERO -->
+  <div class="scroll-text" id="st-hero" data-show-at="0" data-hide-at="0.14">
+    <div class="st-inner">
+      <div class="overline">{{HERO_OVERLINE}}</div>
+      <h1 id="hero-title" data-split>{{BRAND_NAME}}</h1>
+      <p id="hero-tagline">{{HERO_TAGLINE}}</p>
+      <div id="stat-bar">
+        <!-- item: <div class="stat"><div class="num" data-target="27"><span class="val">0</span><span class="unit">+</span></div><div class="cap">Years</div></div> -->
+        {{HERO_STATS}}
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 · VISION -->
+  <div class="scroll-text" id="st-vision" data-show-at="0.14" data-hide-at="0.29">
+    <div class="st-inner">
+      <div class="qmark">&ldquo;</div>
+      <blockquote>{{VISION_QUOTE}}</blockquote>
+      <div class="vdivider"></div>
+      <cite>{{VISION_ATTR}}</cite>
+    </div>
+  </div>
+
+  <!-- 3 · DETAILS -->
+  <div class="scroll-text" id="st-details" data-show-at="0.29" data-hide-at="0.44">
+    <div class="st-inner">
+      <div class="overline">{{DETAILS_OVERLINE}}</div>
+      <h2 class="st-title">{{DETAILS_TITLE}}</h2>
+      <p class="st-body">{{DETAILS_BODY}}</p>
+      <div style="margin-top: 24px;">
+        <!-- item: <div class="detail-item"><span class="di-name">Hot Towel Shave</span><span class="di-note">Straight razor, 45 min</span><span class="di-price">$55</span></div> -->
+        {{DETAILS_ITEMS}}
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 · GRID -->
+  <div class="scroll-text" id="st-grid" data-show-at="0.44" data-hide-at="0.60">
+    <div class="st-inner">
+      <div class="overline">{{GRID_OVERLINE}}</div>
+      <h2 class="st-title">{{GRID_TITLE}}</h2>
+      <div class="glass-grid" style="margin-top: 26px;">
+        <!-- item: <div class="glass-cell"><div class="gc-name">Classic Cut</div><div class="gc-desc">One line.</div></div> -->
+        {{GRID_CELLS}}
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 · CONTEXT -->
+  <div class="scroll-text" id="st-context" data-show-at="0.60" data-hide-at="0.77">
+    <div class="st-inner">
+      <div class="overline">{{CONTEXT_OVERLINE}}</div>
+      <h2 class="st-title">{{CONTEXT_TITLE}}</h2>
+      <p class="st-body">{{CONTEXT_BODY}}</p>
+      <div style="margin-top: 22px;">
+        <!-- item: <div class="ctx-item"><span class="cx-key">Mon – Fri</span><span class="cx-dots"></span><span class="cx-val">9am – 7pm</span></div> -->
+        {{CONTEXT_ITEMS}}
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 · CTA -->
+  <div class="scroll-text" id="st-cta" data-show-at="0.80" data-hide-at="1.01">
+    <div class="st-inner">
+      <h2 class="st-title">{{CTA_TITLE_HTML}}</h2>
+      <p class="st-body">{{CTA_SUBTITLE}}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="{{CTA_PRIMARY_HREF}}">{{CTA_PRIMARY_LABEL}}</a>
+        <a class="btn btn-secondary" href="{{CTA_SECONDARY_HREF}}">{{CTA_SECONDARY_LABEL}}</a>
+      </div>
+      <div class="cta-card">
+        <!-- lines: {{ADDRESS}}<br><a href="tel:{{PHONE_TEL}}">{{PHONE_DISPLAY}}</a><br>Open till 7pm -->
+        {{CTA_CARD_LINES}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- BELOW THE FOLD: full real content ---------- -->
+
+<section class="bf-section" id="services">
+  <div class="bf-head">
+    <div class="overline">The Full List</div>
+    <h2 class="bf-title">Services &amp; Pricing</h2>
+  </div>
+  <div class="menu-cols">
+    <!-- column: <div class="menu-col"><h3>Category</h3><div class="menu-item"><span class="mi-name">Name</span><span class="mi-dots"></span><span class="mi-price">$40</span></div>...</div> -->
+    {{MENU_COLUMNS}}
+  </div>
+</section>
+
+<section class="bf-section" id="about">
+  <div class="bf-head">
+    <div class="overline">Our Story</div>
+    <h2 class="bf-title">{{ABOUT_TITLE}}</h2>
+  </div>
+  <div class="about-body">
+    {{ABOUT_BODY_HTML}}
+  </div>
+</section>
+
+<section class="bf-section" id="gallery">
+  <div class="bf-head">
+    <div class="overline">The Space</div>
+    <h2 class="bf-title">A Look Inside</h2>
+  </div>
+  <div class="gallery-grid">
+    <!-- item: <div class="g-item tall" data-parallax="-14"><img src="frames/desktop/frame-0012.webp" alt="" loading="lazy"></div> -->
+    {{GALLERY_ITEMS}}
+  </div>
+</section>
+
+<section class="bf-section" id="hours">
+  <div class="bf-head">
+    <div class="overline">Visit</div>
+    <h2 class="bf-title">Hours &amp; Location</h2>
+  </div>
+  <table class="hours-table">
+    <!-- row: <tr><td>Monday</td><td>9:00 – 19:00</td></tr> -->
+    {{HOURS_ROWS}}
+  </table>
+  <a class="map-link" href="{{MAPS_URL}}" target="_blank" rel="noopener">Get Directions → {{ADDRESS}}</a>
+</section>
+
+<footer>
+  <div class="f-mark">{{BRAND_NAME}}</div>
+  <div class="f-links">
+    <a href="tel:{{PHONE_TEL}}">{{PHONE_DISPLAY}}</a>
+    <!-- more: <a href="mailto:...">email</a> <a href="https://instagram.com/...">Instagram</a> -->
+    {{FOOTER_LINKS}}
+  </div>
+  <div class="legal">&copy; {{YEAR}} {{BRAND_NAME}}. All rights reserved.</div>
+</footer>
+
+<script>
+/* ================= CONFIG ================= */
+const FRAME_COUNT = {{FRAME_COUNT}};
+const DWELL_CENTERS = {{DWELL_CENTERS}};
+const CHAPTER_NAMES = {{CHAPTER_NAMES}};
+const DWELL_WIDTH = 0.045;
+const DWELL_PEAK = 3.5;
+const REMAP_N = 2000;
+const CRITICAL_N = Math.min(12, FRAME_COUNT);
+
+const IS_MOBILE = window.matchMedia('(max-width: 768px)').matches;
+/* Touch expects tighter tracking than a wheel; too high gets steppy. */
+const LERP_FACTOR = IS_MOBILE ? 0.22 : 0.16;
+/* Mobile keeps every 2nd frame: halves encoded payload and decode work.
+   The frame resolver bridges the gaps, lerp smooths the scrub. */
+const FRAME_STEP = IS_MOBILE ? 2 : 1;
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FRAME_DIR = IS_MOBILE ? 'frames/mobile' : 'frames/desktop';
+const framePath = i => `${FRAME_DIR}/frame-${String(i + 1).padStart(4, '0')}.webp`;
+
+/* ================= CURSOR ================= */
+if (!IS_MOBILE && !REDUCED && matchMedia('(pointer: fine)').matches) {
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let mx = -100, my = -100, rx = -100, ry = -100, ringActive = false;
+  function ringLoop() {
+    rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+    if (Math.abs(mx - rx) + Math.abs(my - ry) > 0.1) requestAnimationFrame(ringLoop);
+    else ringActive = false;
+  }
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+    if (!ringActive) { ringActive = true; requestAnimationFrame(ringLoop); }
+  });
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest('a, button, .glass-cell, .g-item, #chapters .dot')) ring.classList.add('hover');
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest('a, button, .glass-cell, .g-item, #chapters .dot')) ring.classList.remove('hover');
+  });
+}
+
+/* ================= PARTICLES ================= */
+/* Rendered from the main conductor loop at half rate — no standalone rAF loop.
+   Velocities are 2x the visual drift speed to compensate for the half rate. */
+let renderParticles = () => {};
+if (!REDUCED) {
+  const pc = document.getElementById('particles');
+  const pctx = pc.getContext('2d');
+  let pw, ph, parts;
+  function pInit() {
+    pw = pc.width = window.innerWidth;
+    ph = pc.height = window.innerHeight;
+    const n = IS_MOBILE ? 14 : 32;
+    parts = Array.from({ length: n }, () => ({
+      x: Math.random() * pw, y: Math.random() * ph,
+      r: 0.3 + Math.random() * 1.5,
+      vx: (Math.random() - 0.5) * 0.36, vy: (Math.random() - 0.5) * 0.28,
+      a: 0.05 + Math.random() * 0.30,
+    }));
+  }
+  pInit();
+  window.addEventListener('resize', pInit);
+  renderParticles = function () {
+    pctx.clearRect(0, 0, pw, ph);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = pw; if (p.x > pw) p.x = 0;
+      if (p.y < 0) p.y = ph; if (p.y > ph) p.y = 0;
+      pctx.beginPath();
+      pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      pctx.fillStyle = `rgba(244, 240, 234, ${p.a})`;
+      pctx.fill();
+    }
+  };
+}
+
+/* ================= LETTER SPLIT ================= */
+/* Group chars into non-breaking word spans so lines never break mid-word */
+document.querySelectorAll('[data-split]').forEach(el => {
+  const words = el.textContent.split(' ');
+  el.textContent = '';
+  let ci = 0;
+  words.forEach((word, wi) => {
+    const w = document.createElement('span');
+    w.style.display = 'inline-block';
+    w.style.whiteSpace = 'nowrap';
+    [...word].forEach(ch => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch;
+      s.style.transitionDelay = `${ci++ * 40}ms`;
+      w.appendChild(s);
+    });
+    el.appendChild(w);
+    if (wi < words.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+});
+
+/* ================= DWELL REMAP LUT ================= */
+/* Integrate 1/density over raw scroll space so effective progress advances
+   SLOWLY near the dwell centers (video pauses where the overlays sit). */
+const LUT = new Float64Array(REMAP_N + 1);
+(function buildLUT() {
+  let acc = 0;
+  for (let i = 0; i <= REMAP_N; i++) {
+    const p = i / REMAP_N;
+    let d = 1;
+    for (const c of DWELL_CENTERS) {
+      d += DWELL_PEAK * Math.exp(-((p - c) ** 2) / (2 * DWELL_WIDTH ** 2));
+    }
+    acc += 1 / d;
+    LUT[i] = acc;
+  }
+  for (let i = 0; i <= REMAP_N; i++) LUT[i] /= acc;
+})();
+function remapProgress(raw) {
+  const x = Math.max(0, Math.min(1, raw)) * REMAP_N;
+  const i = Math.floor(x);
+  if (i >= REMAP_N) return 1;
+  return LUT[i] + (LUT[i + 1] - LUT[i]) * (x - i);
+}
+
+/* ================= FRAME LOADING ================= */
+/* Two-tier store. Every frame keeps only its lightweight encoded Image
+   (~50KB each); decoded ImageBitmaps fill a window around the scrub position,
+   with the ~12 critical anchor frames always decoded.
+   Window sizing is a measured trade: drawing a freshly-decoded bitmap costs
+   2-3 vsyncs on desktop-size canvases (fine on small mobile ones). Phones get
+   a tight window (~85MB peak — memory pressure is what janks them); desktops
+   keep every frame decoded (memory is plentiful, scrub stays per-frame
+   exact); low-memory machines (Chrome exposes deviceMemory) get the window. */
+const imgs = new Array(FRAME_COUNT).fill(null); // encoded HTMLImageElements
+const bitmaps = new Map();                      // index -> decoded ImageBitmap
+const pendingBitmaps = new Set();
+const LOW_MEM = navigator.deviceMemory !== undefined && navigator.deviceMemory <= 4;
+const WINDOW = (IS_MOBILE || LOW_MEM) ? 24 : FRAME_COUNT; // half-width, raw frame indices
+const EVICT_SLACK = Math.ceil(WINDOW / 2);      // hysteresis so reversals don't thrash
+const MAX_PARALLEL_DECODE = 3;
+let anchorSet = new Set();                      // critical frames stay decoded forever
+let decoding = 0;
+let framePressure = 16.7;                       // EMA of rAF delta — decode yields to jank
+let loadedCritical = 0;
+
+function loadFrame(i) {
+  return new Promise(resolve => {
+    if (imgs[i]) return resolve();
+    const img = new Image();
+    img.onload = () => {
+      if (!srcWidth) { srcWidth = img.naturalWidth; fitCanvas(); }
+      imgs[i] = img;
+      resolve();
+    };
+    img.onerror = () => resolve(); // leave null; the resolver covers gaps
+    img.src = framePath(i);
+  });
+}
+
+/* Both Chromium and WebKit defer a new ImageBitmap's real decode/upload to
+   its FIRST drawImage — which would land mid-scroll on the visible canvas
+   (measured 2-3 dropped vsyncs per fresh bitmap). Touching each bitmap on a
+   tiny scratch canvas right after decode pays that cost off-screen instead. */
+const touchCtx = document.createElement('canvas').getContext('2d');
+touchCtx.canvas.width = 8; touchCtx.canvas.height = 8;
+
+function requestBitmap(rawI) {
+  const i = rawI - (rawI % FRAME_STEP);
+  if (bitmaps.has(i) || pendingBitmaps.has(i) || !imgs[i] || !window.createImageBitmap) return;
+  pendingBitmaps.add(i); decoding++;
+  createImageBitmap(imgs[i])
+    .then(b => { touchCtx.drawImage(b, 0, 0, 8, 8); bitmaps.set(i, b); })
+    .catch(() => {}) // resolver falls back to drawing the encoded Image
+    .finally(() => { pendingBitmaps.delete(i); decoding--; });
+}
+
+function ensureWindow(center) {
+  const lo = Math.max(0, center - WINDOW);
+  const hi = Math.min(FRAME_COUNT - 1, center + WINDOW);
+  // decode only when the main loop has headroom — decode work must never
+  // compete with an actively janking scroll. When pressure stalls the queue,
+  // the resolver rides the nearest anchor; the moment scrolling eases
+  // (pressure EMA recovers in ~4 frames) the exact frame fills in.
+  if (framePressure < 22) {
+    for (let d = 0; d <= WINDOW && decoding < MAX_PARALLEL_DECODE; d += FRAME_STEP) {
+      if (center - d >= lo) requestBitmap(center - d);
+      if (decoding >= MAX_PARALLEL_DECODE) break;
+      if (d && center + d <= hi) requestBitmap(center + d);
+    }
+  }
+  // release bitmaps that drifted well outside the window (anchors stay)
+  for (const [i, b] of bitmaps) {
+    if (anchorSet.has(i)) continue;
+    if (i < lo - EVICT_SLACK || i > hi + EVICT_SLACK) { b.close(); bitmaps.delete(i); }
+  }
+}
+
+/* Best available image for a frame: exact bitmap, else nearest decoded
+   bitmap (anchors guarantee one within ~8 frames), else the encoded Image
+   as a last resort (sync decode on draw — rare). */
+function resolveFrame(rawI) {
+  const i = rawI - (rawI % FRAME_STEP);
+  if (bitmaps.has(i)) return bitmaps.get(i);
+  for (let d = FRAME_STEP; d < FRAME_COUNT; d += FRAME_STEP) {
+    if (bitmaps.has(i - d)) return bitmaps.get(i - d);
+    if (bitmaps.has(i + d)) return bitmaps.get(i + d);
+  }
+  return imgs[i];
+}
+
+function criticalIndices() {
+  const idx = new Set();
+  for (let k = 0; k < CRITICAL_N; k++) {
+    const i = Math.round(k * (FRAME_COUNT - 1) / Math.max(1, CRITICAL_N - 1));
+    idx.add(i - (i % FRAME_STEP));
+  }
+  return [...idx];
+}
+
+async function loadCritical() {
+  const idx = criticalIndices();
+  anchorSet = new Set(idx);
+  await Promise.all(idx.map(i => loadFrame(i).then(() => {
+    loadedCritical++;
+    const pct = Math.round(loadedCritical / idx.length * 100);
+    document.getElementById('loader-fill').style.width = pct + '%';
+    document.getElementById('loader-pct').textContent = pct + '%';
+  })));
+  if (window.createImageBitmap) {
+    await Promise.all(idx.filter(i => imgs[i]).map(i =>
+      createImageBitmap(imgs[i]).then(b => { touchCtx.drawImage(b, 0, 0, 8, 8); bitmaps.set(i, b); }).catch(() => {})
+    ));
+  }
+}
+
+async function loadRest() {
+  // encoded images only — decoding happens on demand in ensureWindow()
+  const pending = [];
+  for (let i = 0; i < FRAME_COUNT; i += FRAME_STEP) if (!imgs[i]) pending.push(i);
+  const BATCH = 10;
+  for (let b = 0; b < pending.length; b += BATCH) {
+    await Promise.all(pending.slice(b, b + BATCH).map(loadFrame));
+  }
+}
+
+window.__frameStats = () => ({ bitmaps: bitmaps.size, images: imgs.filter(Boolean).length, decoding });
+
+/* ================= CANVAS ================= */
+const canvas = document.getElementById('frame-canvas');
+const ctx = canvas.getContext('2d', { alpha: false });
+let lastDrawnImg = null;
+let srcWidth = 0; // learned from the first loaded frame
+function fitCanvas() {
+  // Backing buffer beyond the source frame's resolution adds raster cost but
+  // no detail — cap dpr at source width once known.
+  const dpr = Math.min(
+    2,
+    window.devicePixelRatio || 1,
+    srcWidth ? srcWidth / Math.max(1, canvas.clientWidth) : 2
+  );
+  const w = Math.round(canvas.clientWidth * dpr);
+  const h = Math.round(canvas.clientHeight * dpr);
+  if (w === canvas.width && h === canvas.height) return; // ignore no-op resizes (mobile URL-bar churn)
+  canvas.width = w;
+  canvas.height = h;
+  lastDrawnImg = null; // buffer was cleared — force redraw
+}
+fitCanvas();
+window.addEventListener('resize', () => { fitCanvas(); drawFrame(Math.round(currentFrame)); });
+
+function drawFrame(i) {
+  const img = resolveFrame(Math.max(0, Math.min(FRAME_COUNT - 1, i)));
+  if (!img || img === lastDrawnImg) return; // skip redraw when nothing changed
+  lastDrawnImg = img;
+  const iw = img.width, ih = img.height;
+  const cw = canvas.width, chh = canvas.height;
+  const scale = Math.max(cw / iw, chh / ih);
+  const dw = iw * scale, dh = ih * scale;
+  ctx.drawImage(img, (cw - dw) / 2, (chh - dh) / 2, dw, dh);
+}
+
+/* ================= SCROLL + OVERLAYS + MARKERS + TINT ================= */
+const section = document.getElementById('animation-section');
+const overlays = [...document.querySelectorAll('.scroll-text')];
+const tintEl = document.getElementById('tint');
+const TINTS = [
+  `linear-gradient(135deg, rgba(var(--accent-rgb), 0.06), transparent 60%)`,
+  `linear-gradient(160deg, transparent 30%, rgba(var(--accent-rgb), 0.05))`,
+  `linear-gradient(200deg, rgba(var(--accent-rgb), 0.04), transparent 70%)`,
+  `linear-gradient(135deg, transparent 40%, rgba(var(--accent-rgb), 0.06))`,
+  `linear-gradient(90deg, rgba(var(--accent-rgb), 0.05), transparent 65%)`,
+  `linear-gradient(180deg, transparent 30%, rgba(var(--accent-rgb), 0.07))`,
+];
+
+let currentFrame = 0;
+let statsFired = false;
+let lastTint = -1;
+
+let sectionRect = null; // cached once per frame — one layout read instead of seven
+function getScrollProgress() {
+  sectionRect = section.getBoundingClientRect();
+  const total = sectionRect.height - window.innerHeight;
+  if (total <= 0) return 0;
+  return Math.max(0, Math.min(1, -sectionRect.top / total));
+}
+
+/* Chapter markers */
+const chapEl = document.getElementById('chapters');
+DWELL_CENTERS.forEach((c, i) => {
+  if (i > 0) {
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.innerHTML = '<i></i>';
+    chapEl.appendChild(seg);
+  }
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  dot.innerHTML = `<span class="lbl">${CHAPTER_NAMES[i] || ''}</span>`;
+  dot.addEventListener('click', () => {
+    const total = section.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: section.offsetTop + c * total, behavior: 'smooth' });
+  });
+  chapEl.appendChild(dot);
+});
+const chapDots = [...chapEl.querySelectorAll('.dot')];
+const chapSegs = [...chapEl.querySelectorAll('.seg i')];
+
+function updateUI(raw, secVisible) {
+  // overlays
+  overlays.forEach(el => {
+    const show = parseFloat(el.dataset.showAt);
+    const hide = parseFloat(el.dataset.hideAt);
+    const onScreen = raw >= show && raw < hide && secVisible;
+    el.classList.toggle('visible', onScreen);
+    if (onScreen && el.id === 'st-hero' && !statsFired) { statsFired = true; fireStats(); }
+  });
+  // markers
+  let active = 0;
+  DWELL_CENTERS.forEach((c, i) => { if (raw >= c - 0.075) active = i; });
+  chapDots.forEach((d, i) => d.classList.toggle('active', i === active));
+  chapSegs.forEach((s, i) => {
+    const a = DWELL_CENTERS[i], b = DWELL_CENTERS[i + 1];
+    s.style.height = `${Math.max(0, Math.min(1, (raw - a) / (b - a))) * 100}%`;
+  });
+  chapEl.classList.toggle('on', secVisible);
+  // tint
+  if (active !== lastTint) { lastTint = active; tintEl.style.background = TINTS[active] || ''; }
+}
+
+function sectionOnScreen() {
+  const rect = sectionRect || section.getBoundingClientRect();
+  return rect.top < window.innerHeight && rect.bottom > window.innerHeight * 0.5;
+}
+
+/* ================= STAT COUNTERS ================= */
+function fireStats() {
+  document.querySelectorAll('#stat-bar .num').forEach(num => {
+    const target = parseFloat(String(num.dataset.target || '0').replace(/[^0-9.]/g, ''));
+    const valEl = num.querySelector('.val') || num;
+    const dec = (String(num.dataset.target).split('.')[1] || '').length;
+    const t0 = performance.now(), DUR = 1500;
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / DUR);
+      const eased = 1 - Math.pow(1 - p, 3);
+      valEl.textContent = (target * eased).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+}
+
+/* ================= GALLERY ================= */
+/* Parallax runs from the main conductor loop, and only while the gallery is on screen. */
+let galleryVisible = false;
+let updateParallax = () => {};
+const gItems = [...document.querySelectorAll('.g-item')];
+if (gItems.length) {
+  if (IS_MOBILE) {
+    gItems.forEach(el => {
+      const img = el.querySelector('img');
+      if (img) img.src = img.getAttribute('src').replace('frames/desktop', 'frames/mobile');
+    });
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  gItems.forEach(el => io.observe(el));
+  if (!REDUCED) {
+    const pItems = gItems
+      .map(el => ({ el, amt: parseFloat(el.dataset.parallax || '0'), img: el.querySelector('img') }))
+      .filter(p => p.amt && p.img);
+    const vio = new IntersectionObserver(entries => {
+      entries.forEach(e => { galleryVisible = e.isIntersecting; });
+    }, { rootMargin: '100px' });
+    const grid = document.querySelector('.gallery-grid');
+    if (grid) vio.observe(grid);
+    updateParallax = function () {
+      const vh = window.innerHeight;
+      for (const p of pItems) {
+        const r = p.el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) continue;
+        const c = (r.top + r.height / 2 - vh / 2) / vh;
+        p.img.style.transform = `translateY(${c * p.amt}px)`;
+      }
+    };
+  }
+}
+
+/* ================= MAIN LOOP + INIT ================= */
+/* Single conductor loop. Every subsystem bails out cheaply when its inputs
+   haven't changed, so an idle page does near-zero work per frame. */
+let frameTick = 0;
+let lastUIKey = '';
+let lastTime = 0;
+function animate(now) {
+  frameTick++;
+  // time-based lerp: identical tracking feel at 60Hz and 120Hz (ProMotion)
+  const dt = lastTime ? Math.min(50, now - lastTime) : 16.7;
+  lastTime = now;
+  framePressure = framePressure * 0.8 + dt * 0.2;
+  const k = 1 - Math.pow(1 - LERP_FACTOR, dt / 16.7);
+  const raw = getScrollProgress();
+  const remapped = remapProgress(raw);
+  const target = remapped * (FRAME_COUNT - 1);
+  currentFrame += (target - currentFrame) * k;
+  if (Math.abs(target - currentFrame) < 0.01) currentFrame = target;
+  ensureWindow(Math.round(target)); // decode toward where the scroll is heading
+  drawFrame(Math.round(currentFrame));
+  const secVisible = sectionOnScreen();
+  const uiKey = raw.toFixed(4) + (secVisible ? '1' : '0');
+  if (uiKey !== lastUIKey) { lastUIKey = uiKey; updateUI(raw, secVisible); }
+  if ((frameTick & 1) === 0 && secVisible) renderParticles();
+  if (galleryVisible) updateParallax();
+  requestAnimationFrame(animate);
+}
+
+(async function init() {
+  if (REDUCED) {
+    document.body.classList.add('reduced');
+    await loadFrame(0);
+    fitCanvas();
+    drawFrame(0);
+    document.getElementById('loader').classList.add('done');
+    fireStats();
+    return;
+  }
+  await loadCritical();
+  fitCanvas(); // re-fit now that srcWidth is known (caps the backing buffer)
+  drawFrame(0);
+  const loader = document.getElementById('loader');
+  loader.classList.add('done');
+  setTimeout(() => loader.remove(), 1100);
+  document.getElementById('hero-title').classList.add('revealed');
+  requestAnimationFrame(animate);
+  loadRest();
+})();
+</script>
+</body>
+</html>

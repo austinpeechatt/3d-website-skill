@@ -1,0 +1,9 @@
+{
+  "name": "3d-website-skill",
+  "private": true,
+  "description": "Puppeteer dependency for scroll_screenshots.js verification",
+  "dependencies": {
+    "@higgsfield/cli": "^1.1.5",
+    "puppeteer": "^23.0.0"
+  }
+}
